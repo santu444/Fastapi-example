@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FastAPI Test Interface</title>
+</head>
+<body>
+    <h2>Login</h2>
+    <input id="username" placeholder="Email">
+    <input id="password" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+
+    <h2>Create Post</h2>
+    <input id="title" placeholder="Title">
+    <input id="content" placeholder="Content">
+    <button onclick="createPost()">Create Post</button>
+
+    <h2>All Posts</h2>
+    <button onclick="getPosts()">Load Posts</button>
+    <ul id="posts"></ul>
+
+<script>
+let token = "";
+
+async function login() {
+    const formData = new URLSearchParams();
+    formData.append("username", document.getElementById("username").value);
+    formData.append("password", document.getElementById("password").value);
+
+    const response = await fetch("http://127.0.0.1:8000/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: formData
+    });
+
+    const data = await response.json();
+    token = data.access_token;
+    alert("Logged in!");
+}
+
+async function createPost() {
+    const response = await fetch("http://127.0.0.1:8000/posts/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+            title: document.getElementById("title").value,
+            content: document.getElementById("content").value,
+            published: true
+        })
+    });
+
+    const data = await response.json();
+    alert("Post created!");
+}
+
+async function getPosts() {
+    const response = await fetch("http://127.0.0.1:8000/posts/", {
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    });
+
+    const posts = await response.json();
+    const list = document.getElementById("posts");
+    list.innerHTML = "";
+
+    posts.forEach(post => {
+        const li = document.createElement("li");
+        li.innerText = post.title + " - " + post.content;
+        list.appendChild(li);
+    });
+}
+</script>
+
+</body>
+</html>
